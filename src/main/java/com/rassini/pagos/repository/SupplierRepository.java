@@ -45,12 +45,12 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     WHERE s.erpIdQad = :codigoProveedor
     AND s.businessUnitCode = :empresa
     AND s.accountNumber IS NOT NULL
-    AND s.accountNumber LIKE CONCAT('%', :ultimos8)
+    AND s.accountNumber = :accountNumber
     """)
-    List<Supplier> findByCodigoProveedorAndEmpresaAndAccountNumberEndsWith(
+    List<Supplier> findByCodigoProveedorAndEmpresaAndAccountNumberExact(
             @Param("codigoProveedor") String codigoProveedor,
             @Param("empresa") String empresa,
-            @Param("ultimos8") String ultimos8);
+            @Param("accountNumber") String accountNumber);
 
             @Query("""
     SELECT s
