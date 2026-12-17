@@ -620,24 +620,26 @@ public class FileLoaderServiceImpl implements FileLoaderService {
     public Supplier obtenerSupplierPadrePorCuenta(
         String codigoProveedor,
         String empresa,
-        String ultimos8) {
+        String cuentaBeneficiario) {
 
         String empresaPadre =
                 EmpresaUtils.obtenerEmpresaPadre(empresa);
-        log.info("Obteniendo supplier para proveedor: {}, empresa: {}, ultimos8: {}", codigoProveedor, empresaPadre, ultimos8);
+        String cuenta = cuentaBeneficiario != null ? cuentaBeneficiario.trim() : "";
+        log.info("Obteniendo supplier para proveedor: {}, empresa: {}, cuentaLongitud: {}", codigoProveedor, empresaPadre, cuenta.length());
 
-        List<Supplier> suppliers = supplierRepository
-                .findByCodigoProveedorAndEmpresaAndAccountNumberEndsWith(
-                        codigoProveedor,
-                        empresaPadre,
-                        ultimos8);
-
-        if(ultimos8.matches(".*[a-zA-Z].*")){
+        List<Supplier> suppliers;
+        if (cuenta.matches(".*[a-zA-Z].*")) {
             suppliers = supplierRepository
-            .findByCodigoProveedorAndEmpresaAndIBANStartsWith(
-                codigoProveedor, 
-                empresaPadre, 
-                ultimos8);
+                    .findByCodigoProveedorAndEmpresaAndIBANStartsWith(
+                            codigoProveedor,
+                            empresaPadre,
+                            cuenta);
+        } else {
+            suppliers = supplierRepository
+                    .findByCodigoProveedorAndEmpresaAndAccountNumberExact(
+                            codigoProveedor,
+                            empresaPadre,
+                            cuenta);
         }
         
         if (suppliers.isEmpty()) {
@@ -649,7 +651,7 @@ public class FileLoaderServiceImpl implements FileLoaderService {
         if (suppliers.size() > 1) {
             throw new BusinessExceptionCode(
                     ErrorCodes.ERR031,
-                    "Existe más de un supplier para Empresa y Cuenta Beneficiario usando últimos 8 caracteres");
+                    "Existe más de un supplier para Empresa y Cuenta Beneficiario");
         }
 
         return suppliers.get(0);
@@ -664,16 +666,7 @@ public class FileLoaderServiceImpl implements FileLoaderService {
                     "Cuenta beneficiario viene vacía");
         }
 
-        String cuenta = cuentaBeneficiario.trim();
-
-        if (cuenta.length() >= 8) {
-            if(cuenta.matches(".*[a-zA-Z].*")){
-                return cuenta;
-            }else{
-                return cuenta.substring(cuenta.length() - 8);
-            }
-        }
-        return cuenta;
+        return cuentaBeneficiario.trim();
     }
     private void procesarArchivo(File archivo) {
 
