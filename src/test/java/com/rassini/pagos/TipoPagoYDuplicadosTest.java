@@ -941,7 +941,7 @@ public class TipoPagoYDuplicadosTest {
         Supplier s1 = new Supplier();
         Supplier s2 = new Supplier();
 
-        when(supplierRepo.findByCodigoProveedorAndEmpresaAndAccountNumberEndsWith("PROV_DUPLICADO", "0111", "12345678"))
+        when(supplierRepo.findByCodigoProveedorAndEmpresaAndAccountNumberExact("PROV_DUPLICADO", "0111", "12345678"))
                 .thenReturn(List.of(s1, s2));
 
         com.rassini.pagos.exception.BusinessExceptionCode ex = assertThrows(
